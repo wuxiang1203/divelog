@@ -117,7 +117,7 @@ function showTip(ev,p){ tip.innerHTML = '<b>'+p.nameEn+'</b>'+(p.favorite?' <spa
   tip.style.display='block'; tip.style.left=(ev.clientX+14)+'px'; tip.style.top=(ev.clientY+14)+'px'; }
 function hideTip(){ tip.style.display='none'; }
 const svg = d3.select('#map');
-const proj = d3.geoNaturalEarth1().fitSize([1000,520],{type:'Sphere'});
+const proj = d3.geoNaturalEarth1().fitExtent([[28,14],[972,506]],{type:'Sphere'});
 const path = d3.geoPath(proj);
 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()).then(topo=>{
   const countries = topojson.feature(topo, topo.objects.countries).features;

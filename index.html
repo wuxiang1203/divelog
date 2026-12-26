@@ -96,16 +96,16 @@
   .header h1 {
     font-size: 2.5rem;
     font-weight: 800;
-    background: linear-gradient(135deg, #ffb199, #ff7a59, #7fd1c8, #2ec4b6);
+    background: linear-gradient(135deg, #c4b5fd, #a78bfa, #7fd1c8, #2ec4b6);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     margin-bottom: 4px;
-    text-shadow: 0 0 40px rgba(255,122,89,0.25);
+    text-shadow: 0 0 40px rgba(167,139,250,0.25);
   }
 
   .tabs{position:fixed;top:16px;left:16px;z-index:10000;display:flex;gap:8px;margin:0}
-  .tabs a{padding:8px 26px;border-radius:999px;border:1px solid rgba(255,122,89,0.35);color:#b8c9dd;text-decoration:none;font-weight:600;font-size:0.95rem;background:rgba(13,32,58,0.42)}
-  .tabs a.active{background:rgba(255,122,89,0.9);color:#0a1830;border-color:transparent}
+  .tabs a{padding:8px 26px;border-radius:999px;border:1px solid rgba(167,139,250,0.35);color:#b8c9dd;text-decoration:none;font-weight:600;font-size:0.95rem;background:rgba(13,32,58,0.42)}
+  .tabs a.active{background:rgba(167,139,250,0.9);color:#0a1830;border-color:transparent}
   .header .subtitle {
     color: #b8c9dd;
     font-weight: 500;
@@ -124,7 +124,7 @@
   }
   .stat-card {
     background: rgba(13,32,58,0.42);
-    border: 1px solid rgba(255,122,89,0.28);
+    border: 1px solid rgba(167,139,250,0.28);
     border-radius: 16px;
     padding: 20px;
     text-align: center;
@@ -134,13 +134,13 @@
   }
   .stat-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(255,122,89,0.45);
-    box-shadow: 0 10px 28px rgba(255,122,89,0.15);
+    border-color: rgba(167,139,250,0.45);
+    box-shadow: 0 10px 28px rgba(167,139,250,0.15);
   }
   .stat-card .value {
     font-size: 2rem;
     font-weight: 700;
-    color: #ff7a59;
+    color: #a78bfa;
   }
   .stat-card .label {
     font-size: 0.75rem;
@@ -157,7 +157,7 @@
   }
   .chart-card {
     background: rgba(13,32,58,0.44);
-    border: 1px solid rgba(255,122,89,0.2);
+    border: 1px solid rgba(167,139,250,0.2);
     border-radius: 16px;
     padding: 20px;
     backdrop-filter: blur(2px);
@@ -168,7 +168,7 @@
   }
   .chart-card h3 {
     font-size: 1rem;
-    color: #ff7a59;
+    color: #a78bfa;
     margin-bottom: 16px;
     font-weight: 600;
   }
@@ -209,7 +209,7 @@
   }
   .trip-card {
     background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,122,89,0.14);
+    border: 1px solid rgba(167,139,250,0.14);
     border-radius: 10px;
     padding: 12px;
     margin-bottom: 8px;
@@ -217,8 +217,8 @@
     transition: background 0.2s, border-color 0.2s;
   }
   .trip-card:hover {
-    background: rgba(255,122,89,0.12);
-    border-color: rgba(255,122,89,0.32);
+    background: rgba(167,139,250,0.12);
+    border-color: rgba(167,139,250,0.32);
   }
   .trip-card .trip-name {
     font-size: 0.9rem;
@@ -278,7 +278,7 @@
   }
   .dive-selector select {
     background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,122,89,0.28);
+    border: 1px solid rgba(167,139,250,0.28);
     color: #e8eef7;
     padding: 8px 12px;
     border-radius: 8px;
@@ -297,21 +297,21 @@
     font-size: 0.85rem;
     color: #9fb3c8;
   }
-  .dive-info span strong { color: #ff7a59; }
+  .dive-info span strong { color: #a78bfa; }
   .nav-btns {
     display: flex;
     gap: 8px;
   }
   .nav-btns button {
-    background: rgba(255,122,89,0.15);
-    border: 1px solid rgba(255,122,89,0.3);
-    color: #ff7a59;
+    background: rgba(167,139,250,0.15);
+    border: 1px solid rgba(167,139,250,0.3);
+    color: #a78bfa;
     padding: 6px 12px;
     border-radius: 6px;
     cursor: pointer;
     font-size: 0.8rem;
   }
-  .nav-btns button:hover { background: rgba(255,122,89,0.25); }
+  .nav-btns button:hover { background: rgba(167,139,250,0.25); }
   @media (max-width: 768px) {
     .header { padding: 24px 12px 12px; }
     .header h1 { font-size: 1.6rem; }
@@ -711,7 +711,7 @@ new Chart(document.getElementById('sacChart'), {
       tension: 0.3,
       pointRadius: 5,
       pointBackgroundColor: sacDives.map(d => {
-        if (d.sac > 18) return '#e74c3c';
+        if (d.sac > 18) return '#c084fc';
         if (d.sac > 14) return '#f39c12';
         return '#2ecc71';
       }),
@@ -788,8 +788,8 @@ new Chart(document.getElementById('sacChart'), {
       datasets: [{
         label: 'Weight Range',
         data: weightBoxplot.map(w => [w.min, w.max]),
-        backgroundColor: 'rgba(255,122,89,0.4)',
-        borderColor: 'rgba(255,122,89,0.6)',
+        backgroundColor: 'rgba(167,139,250,0.4)',
+        borderColor: 'rgba(167,139,250,0.6)',
         borderWidth: 1,
         borderRadius: 5,
         borderSkipped: false,
@@ -810,7 +810,7 @@ new Chart(document.getElementById('sacChart'), {
           labels: {
             boxWidth: 12, font: { size: 11 },
             generateLabels: () => [
-              { text: 'Min – Max range', fillStyle: 'rgba(255,122,89,0.4)', strokeStyle: 'rgba(255,122,89,0.6)', lineWidth: 1 },
+              { text: 'Min – Max range', fillStyle: 'rgba(167,139,250,0.4)', strokeStyle: 'rgba(167,139,250,0.6)', lineWidth: 1 },
               { text: 'Median', fillStyle: '#eef2f8', strokeStyle: '#eef2f8', lineWidth: 2 },
             ]
           }
@@ -853,11 +853,11 @@ new Chart(document.getElementById('buddyChart'), {
       label: 'Dives Together',
       data: topBuddies.map(b => b[1]),
       backgroundColor: [
-        'rgba(255,122,89,0.85)',
-        'rgba(255,122,89,0.7)',
-        'rgba(255,122,89,0.55)',
-        'rgba(255,122,89,0.4)',
-        'rgba(255,122,89,0.3)',
+        'rgba(167,139,250,0.85)',
+        'rgba(167,139,250,0.7)',
+        'rgba(167,139,250,0.55)',
+        'rgba(167,139,250,0.4)',
+        'rgba(167,139,250,0.3)',
       ],
       borderRadius: 6,
       borderSkipped: false,
@@ -894,8 +894,8 @@ new Chart(document.getElementById('progressChart'), {
       {
         label: 'Max Depth (m)',
         data: dives.map(d => d.max_depth || 0),
-        borderColor: '#ff7a59',
-        backgroundColor: 'rgba(255,122,89,0.1)',
+        borderColor: '#a78bfa',
+        backgroundColor: 'rgba(167,139,250,0.1)',
         fill: true,
         tension: 0.3,
         pointRadius: 3,
@@ -903,7 +903,7 @@ new Chart(document.getElementById('progressChart'), {
       {
         label: 'Mean Depth (m)',
         data: dives.map(d => d.mean_depth || 0),
-        borderColor: 'rgba(255,122,89,0.4)',
+        borderColor: 'rgba(167,139,250,0.4)',
         borderDash: [5, 5],
         fill: false,
         tension: 0.3,
@@ -951,7 +951,7 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_D
 }).addTo(map);
 
 const regionColors = {
-  'socal': '#e74c3c',
+  'socal': '#c084fc',
   'mexico': '#e67e22',
   'philippines': '#2ecc71',
   'bali': '#9b59b6',
@@ -962,7 +962,7 @@ const regionColors = {
   'japan': '#00cec9',
   'norcal': '#95a5a6',
   'florida': '#fab1a0',
-  'other': '#ff7a59'
+  'other': '#a78bfa'
 };
 
 const regionLabels = {
@@ -1124,7 +1124,7 @@ function updateProfile() {
 
   const ctx = document.getElementById('profileChart').getContext('2d');
   const gradient = ctx.createLinearGradient(0, 0, 0, 400);
-  gradient.addColorStop(0, 'rgba(255,122,89,0.05)');
+  gradient.addColorStop(0, 'rgba(167,139,250,0.05)');
   gradient.addColorStop(1, 'rgba(41,98,255,0.4)');
 
   profileChart = new Chart(ctx, {
@@ -1134,7 +1134,7 @@ function updateProfile() {
       datasets: [{
         label: 'Depth (m)',
         data: data,
-        borderColor: '#ff7a59',
+        borderColor: '#a78bfa',
         backgroundColor: gradient,
         fill: true,
         tension: 0.2,

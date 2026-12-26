@@ -102,6 +102,10 @@
     margin-bottom: 4px;
     text-shadow: 0 0 40px rgba(227,171,77,0.25);
   }
+
+  .tabs{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
+  .tabs a{padding:8px 26px;border-radius:999px;border:1px solid rgba(227,171,77,0.35);color:#a9cbb9;text-decoration:none;font-weight:600;font-size:0.95rem;background:rgba(9,36,30,0.42)}
+  .tabs a.active{background:rgba(227,171,77,0.9);color:#06211e;border-color:transparent}
   .header .subtitle {
     color: #a9cbb9;
     font-weight: 500;
@@ -593,6 +597,7 @@
 <div class="header">
   <h1>Lei Lei's DiveLog</h1>
   <p class="subtitle">2023-11-30 to 2026-12-21 &middot; 155 dives across 15 trips</p>
+  <nav class="tabs"><a href="index.html" class="active">Dive</a><a href="travel.html">Travel</a></nav>
 </div>
 
 <div class="container">

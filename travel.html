@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lei Lei's Travel Map</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#051f1d; color:#e4f0e8; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background: radial-gradient(ellipse 120% 55% at 50% -6%, rgba(210,225,150,0.35) 0%, rgba(120,180,110,0.18) 32%, transparent 70%),
+    linear-gradient(180deg,#2f7a54 0%,#256848 12%,#1c5740 28%,#154838 45%,#103b31 62%,#0b2e28 80%,#06211e 100%); }
+  .header,.container{position:relative;z-index:1}
+  .header{text-align:center;padding:40px 20px 8px}
+  .header h1{font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,#f0c860,#e3ab4d,#a7cf7a,#5fb389);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+  .tabs{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
+  .tabs a{padding:8px 26px;border-radius:999px;border:1px solid rgba(227,171,77,0.35);color:#a9cbb9;text-decoration:none;font-weight:600;font-size:0.95rem;background:rgba(9,36,30,0.42)}
+  .tabs a.active{background:rgba(227,171,77,0.9);color:#06211e;border-color:transparent}
+  .container{max-width:1200px;margin:0 auto;padding:20px}
+  .counts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+  .count{background:rgba(9,36,30,0.42);border:1px solid rgba(227,171,77,0.28);border-radius:16px;padding:14px 26px;text-align:center;min-width:130px}
+  .count .v{font-size:1.9rem;font-weight:700;color:#e3ab4d}
+  .count .l{font-size:0.72rem;color:#93b3a2;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+  .card{background:rgba(9,36,30,0.44);border:1px solid rgba(227,171,77,0.2);border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 6px 20px rgba(0,0,0,0.32)}
+  .card h3{font-size:1rem;color:#e3ab4d;margin-bottom:14px;font-weight:600}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px;font-size:0.85rem;color:#cfe3d4}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+  #map{width:100%;height:auto;display:block}
+  .country{stroke:rgba(6,33,30,0.55);stroke-width:0.4}
+  .unvisited{fill:rgba(228,240,232,0.13)}
+  .visited{fill:#5fb389}
+  .lived{fill:#9b7ed9}
+  .border{fill:#e3ab4d}
+  .dot{stroke:#06211e;stroke-width:0.8;cursor:pointer}
+  .star{fill:#f0c860;stroke:#7a5510;stroke-width:0.6;font-size:15px;text-anchor:middle;pointer-events:none}
+  .tooltip{position:fixed;pointer-events:none;background:rgba(6,33,30,0.95);border:1px solid rgba(227,171,77,0.5);border-radius:10px;padding:8px 12px;font-size:0.85rem;display:none;z-index:10;max-width:300px}
+  .tooltip b{color:#f0c860}
+  input[type=search]{width:100%;padding:11px 16px;border-radius:999px;border:1px solid rgba(227,171,77,0.35);background:rgba(6,33,30,0.55);color:#e4f0e8;font-size:0.95rem;margin-bottom:16px;outline:none}
+  .region{font-size:0.8rem;color:#93b3a2;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:rgba(255,255,255,0.06);border:1px solid rgba(227,171,77,0.18);border-radius:12px;padding:8px 12px;font-size:0.88rem;max-width:100%}
+  .chip .nm{font-weight:600}
+  .chip .yr{color:#e3ab4d;font-size:0.8rem;margin-left:6px}
+  .chip .lab{display:block;color:#a9cbb9;font-size:0.8rem;margin-top:2px}
+  .chip.lived{border-color:rgba(155,126,217,0.65)}
+  .chip.border{border-color:rgba(227,171,77,0.75)}
+  .fav{color:#f0c860}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:18px}
+  .barwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;cursor:pointer}
+  .bar{width:100%;max-width:44px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden}
+  .seg-visited{background:#5fb389}.seg-lived{background:#9b7ed9}.seg-border{background:#e3ab4d}
+  .barwrap .n{font-size:0.8rem;color:#f0c860;font-weight:700}
+  .barwrap .y{font-size:0.72rem;color:#93b3a2;transform:rotate(-38deg);transform-origin:top left;white-space:nowrap;height:26px}
+  #yearDetail{font-size:0.9rem;color:#cfe3d4;margin-top:8px;line-height:1.5}
+  .freqrow{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;margin:7px 0;font-size:0.9rem}
+  .freqbar{background:rgba(255,255,255,0.08);border-radius:6px;height:18px;overflow:hidden}
+  .freqbar div{background:linear-gradient(90deg,#5fb389,#a7cf7a);height:100%;border-radius:6px}
+  .freqrow .c{color:#e3ab4d;font-weight:700}
+  .freqrow .ys{color:#93b3a2;font-size:0.8rem;text-align:right}
+  .byyear{font-size:0.9rem;line-height:1.65;color:#cfe3d4}
+  .byyear b{color:#f0c860}
+  @media(max-width:640px){.freqrow{grid-template-columns:105px 1fr 70px}.header h1{font-size:1.9rem}}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Places I've Been</h1>
+  <nav class="tabs"><a href="index.html">Dive</a><a href="travel.html" class="active">Travel</a></nav>
+  <div class="counts">
+    <div class="count"><div class="v" id="cVisited">–</div><div class="l">Visited</div></div>
+    <div class="count"><div class="v" id="cLived">–</div><div class="l">Lived</div></div>
+    <div class="count"><div class="v" id="cBorder">–</div><div class="l">Border-crossed</div></div>
+    <div class="count"><div class="v" id="cTotal">–</div><div class="l">Total</div></div>
+  </div>
+</div>
+<div class="container">
+  <div class="card">
+    <svg id="map" viewBox="0 0 1000 520" role="img" aria-label="World map of visited places"></svg>
+    <div class="legend">
+      <span><i class="sw" style="background:#5fb389"></i>Visited</span>
+      <span><i class="sw" style="background:#9b7ed9"></i>Countries lived</span>
+      <span><i class="sw" style="background:#e3ab4d"></i>Border-crossed</span>
+      <span><span class="fav">★</span>Favorite</span>
+    </div>
+  </div>
+  <div class="card">
+    <input type="search" id="q" placeholder="Search places, labels, years…">
+    <div id="list"></div>
+  </div>
+  <div class="card">
+    <h3>Countries visited by year</h3>
+    <div class="bars" id="yearBars"></div>
+    <div id="yearDetail"></div>
+    <div class="byyear" id="byYear" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3>Most frequently visited</h3>
+    <div id="freq"></div>
+  </div>
+</div>
+<div class="tooltip" id="tip"></div>
+<script>
+const PLACES = [{"code": "CA", "nameEn": "Canada", "nameZh": "加拿大", "region": "Americas", "status": "visited", "lived": false, "favorite": false, "label": "Banff, 大统华, 帝王蟹, Vancouver", "years": "2017, 2022, 2025, 2026", "note": "", "numeric": 124, "dot": null}, {"code": "US", "nameEn": "United States", "nameZh": "美国", "region": "Americas", "status": "visited", "lived": true, "favorite": false, "label": "", "years": "", "note": "", "numeric": 840, "dot": null}, {"code": "MX", "nameEn": "Mexico", "nameZh": "墨西哥", "region": "Americas", "status": "visited", "lived": true, "favorite": false, "label": "Tapatía y Chilanga, La Paz, Bacalar, Hidalgo, Cenote and taco oreja", "years": "2015, 2018, 2019, 2022, 2024, 2025", "note": "", "numeric": 484, "dot": null}, {"code": "BZ", "nameEn": "Belize", "nameZh": "伯利兹", "region": "Americas", "status": "visited", "lived": false, "favorite": false, "label": "Dangerous, 蓝洞没去成", "years": "2019", "note": "", "numeric": 84, "dot": null}, {"code": "GT", "nameEn": "Guatemala", "nameZh": "危地马拉", "region": "Americas", "status": "border", "lived": false, "favorite": false, "label": "", "years": "2018", "note": "Crossed over from Mexico for a look around", "numeric": 320, "dot": null}, {"code": "PA", "nameEn": "Panama", "nameZh": "巴拿马", "region": "Americas", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2017", "note": "", "numeric": 591, "dot": null}, {"code": "CR", "nameEn": "Costa Rica", "nameZh": "哥斯达黎加", "region": "Americas", "status": "visited", "lived": false, "favorite": false, "label": "Wildlife in rainforest", "years": "2018", "note": "", "numeric": 188, "dot": null}, {"code": "CO", "nameEn": "Colombia", "nameZh": "哥伦比亚", "region": "Americas", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2019", "note": "", "numeric": 170, "dot": null}, {"code": "PE", "nameEn": "Peru", "nameZh": "秘鲁", "region": "Americas", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2017", "note": "", "numeric": 604, "dot": null}, {"code": "BO", "nameEn": "Bolivia", "nameZh": "玻利维亚", "region": "Americas", "status": "visited", "lived": false, "favorite": false, "label": "Uyuni", "years": "2017", "note": "", "numeric": 68, "dot": null}, {"code": "BR", "nameEn": "Brazil", "nameZh": "巴西", "region": "Americas", "status": "visited", "lived": false, "favorite": true, "label": "YOLO, feijoada, 公斤饭", "years": "2017, 2018", "note": "", "numeric": 76, "dot": [-10, -52]}, {"code": "AR", "nameEn": "Argentina", "nameZh": "阿根廷", "region": "Americas", "status": "visited", "lived": false, "favorite": false, "label": "Guapos, Iguazu", "years": "2017", "note": "", "numeric": 32, "dot": null}, {"code": "CL", "nameEn": "Chile", "nameZh": "智利", "region": "Americas", "status": "visited", "lived": false, "favorite": false, "label": "W Circuit", "years": "2017", "note": "", "numeric": 152, "dot": null}, {"code": "EC", "nameEn": "Ecuador", "nameZh": "厄瓜多尔", "region": "Americas", "status": "visited", "lived": false, "favorite": false, "label": "Galapagos", "years": "2023", "note": "", "numeric": 218, "dot": null}, {"code": "PR", "nameEn": "Puerto Rico", "nameZh": "波多黎各", "region": "Caribbean", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2013", "note": "", "numeric": 630, "dot": [18.2, -66.5]}, {"code": "SX", "nameEn": "Sint Maarten", "nameZh": "荷属圣马丁", "region": "Caribbean", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2013", "note": "Dutch side only; French side not visited", "numeric": 534, "dot": [18.05, -63.05]}, {"code": "VI", "nameEn": "U.S. Virgin Islands", "nameZh": "美属维尔京群岛", "region": "Caribbean", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2013", "note": "Saint Thomas", "numeric": 850, "dot": [18.3, -64.9]}, {"code": "BS", "nameEn": "Bahamas", "nameZh": "巴哈马", "region": "Caribbean", "status": "visited", "lived": false, "favorite": false, "label": "小猪岛, Conch", "years": "2017", "note": "", "numeric": 44, "dot": [25, -77.4]}, {"code": "CU", "nameEn": "Cuba", "nameZh": "古巴", "region": "Caribbean", "status": "visited", "lived": false, "favorite": false, "label": "Scams", "years": "2018", "note": "", "numeric": 192, "dot": null}, {"code": "AQ", "nameEn": "Antarctic Peninsula", "nameZh": "南极半岛", "region": "Antarctica & South Atlantic", "status": "visited", "lived": false, "favorite": true, "label": "Untouched ice", "years": "2017", "note": "", "numeric": 10, "dot": [-63.5, -58]}, {"code": "GS", "nameEn": "South Georgia", "nameZh": "南乔治亚岛", "region": "Antarctica & South Atlantic", "status": "visited", "lived": false, "favorite": true, "label": "Penguins", "years": "2017", "note": "", "numeric": 239, "dot": [-54.3, -36.5]}, {"code": "FK", "nameEn": "Falkland Islands", "nameZh": "福克兰群岛", "region": "Antarctica & South Atlantic", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2017", "note": "", "numeric": 238, "dot": [-51.7, -57.8]}, {"code": "NO", "nameEn": "Norway", "nameZh": "挪威", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "恶魔之舌和奇迹石", "years": "2025", "note": "", "numeric": 578, "dot": null}, {"code": "DK", "nameEn": "Denmark", "nameZh": "丹麦", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2025", "note": "", "numeric": 208, "dot": null}, {"code": "SE", "nameEn": "Sweden", "nameZh": "瑞典", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "Naked sauna by the sea", "years": "2025", "note": "", "numeric": 752, "dot": null}, {"code": "GB", "nameEn": "United Kingdom", "nameZh": "英国", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "The Royal British", "years": "2022", "note": "", "numeric": 826, "dot": null}, {"code": "NL", "nameEn": "Netherlands", "nameZh": "荷兰", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "Surinamese food", "years": "2025", "note": "", "numeric": 528, "dot": null}, {"code": "DE", "nameEn": "Germany", "nameZh": "德国", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2025", "note": "", "numeric": 276, "dot": null}, {"code": "AT", "nameEn": "Austria", "nameZh": "奥地利", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "Olpererhütte Suspension Bridge", "years": "2025", "note": "", "numeric": 40, "dot": null}, {"code": "CH", "nameEn": "Switzerland", "nameZh": "瑞士", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "Expensive", "years": "2019", "note": "", "numeric": 756, "dot": null}, {"code": "IT", "nameEn": "Italy", "nameZh": "意大利", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "Zucchini and eggplant pizza at Napolis", "years": "2024, 2025", "note": "", "numeric": 380, "dot": null}, {"code": "ES", "nameEn": "Spain", "nameZh": "西班牙", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "Gaudi", "years": "2019", "note": "", "numeric": 724, "dot": null}, {"code": "GR", "nameEn": "Greece", "nameZh": "希腊", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "Santorini and ancient Greece", "years": "2024", "note": "", "numeric": 300, "dot": null}, {"code": "VA", "nameEn": "Vatican City", "nameZh": "梵蒂冈", "region": "Europe", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2024", "note": "", "numeric": 336, "dot": [41.9, 12.45]}, {"code": "EG", "nameEn": "Egypt", "nameZh": "埃及", "region": "Africa", "status": "visited", "lived": false, "favorite": false, "label": "Ancient Egypt", "years": "2017", "note": "", "numeric": 818, "dot": null}, {"code": "ET", "nameEn": "Ethiopia", "nameZh": "埃塞俄比亚", "region": "Africa", "status": "visited", "lived": false, "favorite": false, "label": "Erta Ale lava", "years": "2017", "note": "", "numeric": 231, "dot": null}, {"code": "TZ", "nameEn": "Tanzania", "nameZh": "坦桑尼亚", "region": "Africa", "status": "visited", "lived": false, "favorite": true, "label": "Safari and Kilimanjaro", "years": "2017", "note": "", "numeric": 834, "dot": [-6.4, 34.9]}, {"code": "KE", "nameEn": "Kenya", "nameZh": "肯尼亚", "region": "Africa", "status": "border", "lived": false, "favorite": false, "label": "", "years": "2017", "note": "Crossed at the Tanzania–Kenya border, Maasai Mara side", "numeric": 404, "dot": null}, {"code": "CN", "nameEn": "China", "nameZh": "中国", "region": "Asia", "status": "visited", "lived": true, "favorite": false, "label": "", "years": "", "note": "", "numeric": 156, "dot": null}, {"code": "HK", "nameEn": "Hong Kong", "nameZh": "香港", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2023", "note": "", "numeric": 344, "dot": [22.3, 114.2]}, {"code": "TW", "nameEn": "Taiwan", "nameZh": "台湾", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "两岸三地 at NTU", "years": "2013", "note": "", "numeric": 158, "dot": null}, {"code": "MO", "nameEn": "Macao", "nameZh": "澳门", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "", "note": "", "numeric": 446, "dot": [22.2, 113.5]}, {"code": "JP", "nameEn": "Japan", "nameZh": "日本", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Just too many times: Kyoto, Uji, 瀨户内海, Hiroshima, 大久野岛, 海边鸟居, 角岛大桥, hammerhead, omakase, yakitori, uni, shell", "years": "2017, 2023, 2026", "note": "", "numeric": 392, "dot": null}, {"code": "KR", "nameEn": "South Korea", "nameZh": "韩国", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Busan", "years": "2017, 2023", "note": "", "numeric": 410, "dot": null}, {"code": "KP", "nameEn": "North Korea", "nameZh": "北朝鲜", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "China in the 90s", "years": "2017", "note": "", "numeric": 408, "dot": null}, {"code": "TH", "nameEn": "Thailand", "nameZh": "泰国", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Diving and climbing at Krabi", "years": "2023", "note": "", "numeric": 764, "dot": null}, {"code": "MY", "nameEn": "Malaysia", "nameZh": "马来西亚", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "娘惹菜 Nyonya", "years": "2018, 2026", "note": "", "numeric": 458, "dot": null}, {"code": "SG", "nameEn": "Singapore", "nameZh": "新加坡", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Laksa", "years": "2018, 2025, 2026", "note": "", "numeric": 702, "dot": [1.35, 103.8]}, {"code": "ID", "nameEn": "Indonesia", "nameZh": "印度尼西亚", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Spa", "years": "2025", "note": "", "numeric": 360, "dot": null}, {"code": "PH", "nameEn": "Philippines", "nameZh": "菲律宾", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Diving", "years": "2024", "note": "", "numeric": 608, "dot": null}, {"code": "LK", "nameEn": "Sri Lanka", "nameZh": "斯里兰卡", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2026", "note": "", "numeric": 144, "dot": null}, {"code": "MV", "nameEn": "Maldives", "nameZh": "马尔代夫", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "White pearl", "years": "2026", "note": "", "numeric": 462, "dot": [3.2, 73.2]}, {"code": "TR", "nameEn": "Turkey", "nameZh": "土耳其", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Istanbul and hot balloons", "years": "2024", "note": "", "numeric": 792, "dot": null}, {"code": "AE", "nameEn": "United Arab Emirates", "nameZh": "阿联酋", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Sheikh Zayed Grand Mosque, Abu Dhabi", "years": "2017", "note": "", "numeric": 784, "dot": null}, {"code": "QA", "nameEn": "Qatar", "nameZh": "卡塔尔", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Ear doctor visit", "years": "2024", "note": "", "numeric": 634, "dot": [25.3, 51.2]}, {"code": "IL", "nameEn": "Israel", "nameZh": "以色列", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Dead Sea", "years": "2017", "note": "", "numeric": 376, "dot": null}, {"code": "JO", "nameEn": "Jordan", "nameZh": "约旦", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "Scams at Petra", "years": "2017", "note": "", "numeric": 400, "dot": null}, {"code": "PS", "nameEn": "Palestine", "nameZh": "巴勒斯坦", "region": "Asia", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2017", "note": "", "numeric": 275, "dot": [31.9, 35.2]}, {"code": "AU", "nameEn": "Australia", "nameZh": "澳大利亚", "region": "Oceania", "status": "visited", "lived": false, "favorite": false, "label": "Whitsunday, kangaroo, koala and Australian lobster", "years": "2019", "note": "", "numeric": 36, "dot": null}, {"code": "FJ", "nameEn": "Fiji", "nameZh": "斐济", "region": "Oceania", "status": "visited", "lived": false, "favorite": false, "label": "", "years": "2022", "note": "", "numeric": 242, "dot": [-17.8, 178]}, {"code": "TV", "nameEn": "Tuvalu", "nameZh": "图瓦卢", "region": "Oceania", "status": "visited", "lived": false, "favorite": true, "label": "Remote atoll and people", "years": "2022", "note": "", "numeric": 798, "dot": [-8.5, 179.2]}];
+const byNum = {}; PLACES.forEach(p=>byNum[p.numeric]=p);
+const visited = PLACES.filter(p=>p.status==='visited').length;
+const border = PLACES.filter(p=>p.status==='border').length;
+const lived = PLACES.filter(p=>p.lived).length;
+document.getElementById('cVisited').textContent = visited;
+document.getElementById('cLived').textContent = lived;
+document.getElementById('cBorder').textContent = border;
+document.getElementById('cTotal').textContent = (visited+border)+'/249';
+const tip = document.getElementById('tip');
+function showTip(ev,p){ tip.innerHTML = '<b>'+p.nameEn+'</b>'+(p.favorite?' <span class="fav">★</span>':'')+(p.years?' · '+p.years:'')+(p.label?'<br>'+p.label:'')+(p.note?'<br>'+p.note:'');
+  tip.style.display='block'; tip.style.left=(ev.clientX+14)+'px'; tip.style.top=(ev.clientY+14)+'px'; }
+function hideTip(){ tip.style.display='none'; }
+const svg = d3.select('#map');
+const proj = d3.geoNaturalEarth1().fitSize([1000,520],{type:'Sphere'});
+const path = d3.geoPath(proj);
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()).then(topo=>{
+  const countries = topojson.feature(topo, topo.objects.countries).features;
+  svg.selectAll('path').data(countries).join('path')
+    .attr('d',path)
+    .attr('class',d=>{ const p=byNum[+d.id]; return 'country '+(p?(p.lived?'lived':p.status):'unvisited'); })
+    .on('mousemove',(ev,d)=>{ const p=byNum[+d.id]; if(p) showTip(ev,p); else hideTip(); })
+    .on('mouseleave',hideTip);
+  PLACES.filter(p=>p.dot).forEach(p=>{
+    const [x,y]=proj([p.dot[1],p.dot[0]]);
+    if(!p.favorite) svg.append('circle').attr('cx',x).attr('cy',y).attr('r',4.5)
+      .attr('class','dot').attr('fill',p.lived?'#9b7ed9':(p.status==='border'?'#e3ab4d':'#5fb389'))
+      .on('mousemove',ev=>showTip(ev,p)).on('mouseleave',hideTip);
+    if(p.favorite) svg.append('text').attr('x',x).attr('y',y+5).attr('class','star').text('★');
+  });
+});
+const REGIONS=['Americas','Caribbean','Antarctica & South Atlantic','Europe','Africa','Asia','Oceania'];
+function renderList(q){
+  q=(q||'').trim().toLowerCase();
+  const el=document.getElementById('list'); el.innerHTML='';
+  REGIONS.forEach(r=>{
+    const items=PLACES.filter(p=>p.region===r && (!q || (p.nameEn+' '+p.nameZh+' '+p.label+' '+p.years+' '+p.note).toLowerCase().includes(q)));
+    if(!items.length) return;
+    const h=document.createElement('div'); h.className='region'; h.textContent=r; el.appendChild(h);
+    const wrap=document.createElement('div'); wrap.className='chips';
+    items.forEach(p=>{
+      const c=document.createElement('div'); c.className='chip'+(p.lived?' lived':p.status==='border'?' border':'');
+      c.innerHTML='<span class="nm">'+p.nameEn+'</span>'+(p.favorite?' <span class="fav">★</span>':'')+(p.years?'<span class="yr">'+p.years+'</span>':'')+(p.label?'<span class="lab">'+p.label+'</span>':'');
+      wrap.appendChild(c);
+    });
+    el.appendChild(wrap);
+  });
+}
+renderList('');
+document.getElementById('q').addEventListener('input',e=>renderList(e.target.value));
+function yearsOf(p){ return p.years?p.years.split(',').map(s=>+s.trim()).filter(Boolean):[]; }
+const allYears=PLACES.flatMap(yearsOf);
+const y0=Math.min(...allYears), y1=Math.max(...allYears);
+const byYear={};
+for(let y=y0;y<=y1;y++) byYear[y]=[];
+PLACES.forEach(p=>yearsOf(p).forEach(y=>byYear[y].push(p)));
+const maxN=Math.max(...Object.values(byYear).map(a=>a.length));
+const bars=document.getElementById('yearBars');
+Object.keys(byYear).forEach(y=>{
+  const items=byYear[y];
+  const wrap=document.createElement('div'); wrap.className='barwrap';
+  const h=items.length?Math.max(6,items.length/maxN*140):0;
+  const seg=(cls,n)=>n?'<div class="seg-'+cls+'" style="height:'+(n/items.length*h)+'px"></div>':'';
+  wrap.innerHTML='<div class="n">'+(items.length||'')+'</div><div class="bar" style="height:'+h+'px">'
+    +seg('visited',items.filter(p=>p.status==='visited'&&!p.lived).length)
+    +seg('lived',items.filter(p=>p.lived).length)
+    +seg('border',items.filter(p=>p.status==='border').length)
+    +'</div><div class="y">'+y+'</div>';
+  wrap.onclick=()=>{ document.getElementById('yearDetail').innerHTML='<b style="color:#f0c860">'+y+'</b> · '+items.map(p=>p.nameEn).join(', '); };
+  bars.appendChild(wrap);
+});
+document.getElementById('byYear').innerHTML=Object.keys(byYear).filter(y=>byYear[y].length)
+  .map(y=>'<div><b>'+y+'</b> ('+byYear[y].length+') · '+byYear[y].map(p=>p.nameEn).join(', ')+'</div>').join('');
+const freq=PLACES.map(p=>({p,n:yearsOf(p).length})).filter(x=>x.n>1).sort((a,b)=>b.n-a.n);
+const maxF=freq[0].n;
+document.getElementById('freq').innerHTML=freq.map(x=>
+  '<div class="freqrow"><span>'+x.p.nameEn+'</span><div class="freqbar"><div style="width:'+(x.n/maxF*100)+'%"></div></div><span class="ys"><span class="c">×'+x.n+'</span> '+x.p.years+'</span></div>').join('');
+</script>
+</body>
+</html>

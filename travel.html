@@ -34,7 +34,8 @@
   .visited{fill:#6f9a5b}
   .lived{fill:#b5651d}
   .border{fill:#c96f8a}
-  .dot{stroke:#fffaf0;stroke-width:0.8;cursor:pointer}
+  .dot{stroke:#fffaf0;stroke-width:0.8;pointer-events:none}
+  .hit{fill:rgba(0,0,0,0);cursor:pointer}
   .star{fill:#c98a12;stroke:#8a5a00;stroke-width:0.6;font-size:15px;text-anchor:middle;pointer-events:none}
   .tooltip{position:fixed;pointer-events:none;background:rgba(46,42,36,0.95);color:#fffaf0;border:1px solid rgba(227,160,8,0.55);border-radius:10px;padding:8px 12px;font-size:0.85rem;display:none;z-index:10;max-width:300px}
   .tooltip b{color:#f0c75e}
@@ -56,14 +57,16 @@
   .barwrap .n{font-size:0.8rem;color:#b5651d;font-weight:700}
   .barwrap .y{font-size:0.72rem;color:#6b5d4f;transform:rotate(-38deg);transform-origin:top left;white-space:nowrap;height:26px}
   #yearDetail{font-size:0.9rem;color:#4a4238;margin-top:8px;line-height:1.5}
-  .freqrow{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;margin:7px 0;font-size:0.9rem}
+  .freqrow{display:grid;grid-template-columns:150px 200px 38px 1fr;gap:12px;align-items:center;height:32px;margin:0;font-size:0.92rem}
+  .freqrow .nm{white-space:nowrap}
   .freqbar{background:rgba(46,42,36,0.10);border-radius:6px;height:18px;overflow:hidden}
   .freqbar div{background:linear-gradient(90deg,#7d9b6a,#55703f);height:100%;border-radius:6px}
-  .freqrow .c{color:#c96f8a;font-weight:700}
-  .freqrow .ys{color:#6b5d4f;font-size:0.8rem;text-align:right}
+  .freqrow .c{color:#c96f8a;font-weight:700;white-space:nowrap}
+  .freqrow .ys{color:#6b5d4f;font-size:0.86rem;text-align:left;white-space:nowrap}
   .byyear{font-size:0.9rem;line-height:1.65;color:#4a4238}
   .byyear b{color:#b5651d}
-  @media(max-width:640px){.freqrow{grid-template-columns:105px 1fr 70px}.header h1{font-size:1.9rem}}
+  @media(max-width:640px){.card:has(#freq){padding:16px 12px}.freqrow{grid-template-columns:74px 52px 28px 1fr;gap:6px;height:30px;font-size:0.8rem}.freqrow .ys{font-size:0.66rem;letter-spacing:-0.02em}.header h1{font-size:1.9rem}}
+  @media(max-width:420px){.freqrow{grid-template-columns:66px 34px 24px 1fr;gap:5px;font-size:0.74rem}.freqrow .ys{font-size:0.60rem}}
 </style>
 </head>
 <body>
@@ -115,7 +118,12 @@ document.getElementById('cBorder').textContent = border;
 document.getElementById('cTotal').textContent = (visited+border)+'/249';
 const tip = document.getElementById('tip');
 function showTip(ev,p){ tip.innerHTML = '<b>'+p.nameEn+'</b>'+(p.favorite?' <span class="fav">★</span>':'')+(p.years?' · '+p.years:'')+(p.label?'<br>'+p.label:'')+(p.note?'<br>'+p.note:'');
-  tip.style.display='block'; tip.style.left=(ev.clientX+14)+'px'; tip.style.top=(ev.clientY+14)+'px'; }
+  tip.style.display='block';
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=ev.clientX+14, y=ev.clientY+14;
+  if(x+w>window.innerWidth-8) x=ev.clientX-w-14;
+  if(y+h>window.innerHeight-8) y=ev.clientY-h-14;
+  tip.style.left=Math.max(8,x)+'px'; tip.style.top=Math.max(8,y)+'px'; }
 function hideTip(){ tip.style.display='none'; }
 const svg = d3.select('#map');
 const proj = d3.geoNaturalEarth1().fitExtent([[28,14],[972,506]],{type:'Sphere'});
@@ -127,14 +135,33 @@ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>
     .attr('class',d=>{ const p=byNum[+d.id]; return 'country '+(p?(p.lived?'lived':p.status):'unvisited'); })
     .on('mousemove',(ev,d)=>{ const p=byNum[+d.id]; if(p) showTip(ev,p); else hideTip(); })
     .on('mouseleave',hideTip);
+  const dotPts=[];
   PLACES.filter(p=>p.dot).forEach(p=>{
     const [x,y]=proj([p.dot[1],p.dot[0]]);
+    dotPts.push({p,x,y});
     if(!p.favorite) svg.append('circle').attr('cx',x).attr('cy',y).attr('r',4.5)
-      .attr('class','dot').attr('fill',p.lived?'#b5651d':(p.status==='border'?'#c96f8a':'#6f9a5b'))
-      .on('mousemove',ev=>showTip(ev,p)).on('mouseleave',hideTip);
+      .attr('class','dot').attr('fill',p.lived?'#b5651d':(p.status==='border'?'#c96f8a':'#6f9a5b'));
     if(p.favorite) svg.append('text').attr('x',x).attr('y',y+5).attr('class','star').text('★');
   });
+  // generous invisible hit areas on top of every dot/star (favorites included)
+  dotPts.forEach(d=>{ svg.append('circle').attr('cx',d.x).attr('cy',d.y).attr('r',18).attr('class','hit'); });
+  function nearestDot(ev){
+    const r=svg.node().getBoundingClientRect();
+    const mx=(ev.clientX-r.left)/r.width*1000, my=(ev.clientY-r.top)/r.height*520;
+    let best=null,bd=20;
+    dotPts.forEach(d=>{ const dist=Math.hypot(d.x-mx,d.y-my); if(dist<bd){bd=dist;best=d;} });
+    return best;
+  }
+  svg.on('mousemove',ev=>{ const d=nearestDot(ev); if(d) showTip(ev,d.p); else if(ev.target===svg.node()||ev.target.classList.contains('hit')) hideTip(); });
+  svg.on('click',ev=>{
+    const d=nearestDot(ev);
+    if(d){ showTip(ev,d.p); return; }
+    const p=ev.target.__data__?byNum[+ev.target.__data__.id]:null;
+    if(p) showTip(ev,p); else hideTip();
+  });
+  svg.on('mouseleave',hideTip);
 });
+document.addEventListener('click',ev=>{ if(!ev.target.closest('#map')) hideTip(); });
 const REGIONS=['Americas','Caribbean','Antarctica & South Atlantic','Europe','Africa','Asia','Oceania'];
 function renderList(q){
   q=(q||'').trim().toLowerCase();
@@ -180,7 +207,7 @@ document.getElementById('byYear').innerHTML=Object.keys(byYear).filter(y=>byYear
 const freq=PLACES.map(p=>({p,n:yearsOf(p).length})).filter(x=>x.n>1).sort((a,b)=>b.n-a.n);
 const maxF=freq[0].n;
 document.getElementById('freq').innerHTML=freq.map(x=>
-  '<div class="freqrow"><span>'+x.p.nameEn+'</span><div class="freqbar"><div style="width:'+(x.n/maxF*100)+'%"></div></div><span class="ys"><span class="c">×'+x.n+'</span> '+x.p.years+'</span></div>').join('');
+  '<div class="freqrow"><span class="nm">'+x.p.nameEn+'</span><div class="freqbar"><div style="width:'+(x.n/maxF*100)+'%"></div></div><span class="c">×'+x.n+'</span><span class="ys">'+x.p.years+'</span></div>').join('');
 </script>
 </body>
 </html>

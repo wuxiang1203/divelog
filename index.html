@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lei Lei's DiveLog</title>
+<title>Lei Lei's Dive Log</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -11,8 +11,8 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: #051f1d;
-    color: #e4f0e8;
+    background: #071224;
+    color: #e8eef7;
     min-height: 100vh;
     overflow-x: hidden;
     position: relative;
@@ -26,17 +26,17 @@
     z-index: 0;
     /* Monterey kelp-forest: green water, gold sun through the canopy */
     background:
-      radial-gradient(ellipse 120% 55% at 50% -6%, rgba(210,225,150,0.35) 0%, rgba(120,180,110,0.18) 32%, transparent 70%),
-      radial-gradient(ellipse 85% 42% at 22% 10%, rgba(180,205,120,0.18) 0%, transparent 58%),
-      radial-gradient(ellipse 85% 42% at 80% 8%, rgba(150,190,110,0.15) 0%, transparent 58%),
+      radial-gradient(ellipse 120% 55% at 50% -6%, rgba(127,209,200,0.35) 0%, rgba(76,201,192,0.18) 32%, transparent 70%),
+      radial-gradient(ellipse 85% 42% at 22% 10%, rgba(110,190,220,0.18) 0%, transparent 58%),
+      radial-gradient(ellipse 85% 42% at 80% 8%, rgba(90,170,215,0.15) 0%, transparent 58%),
       linear-gradient(180deg,
-        #2f7a54 0%,
-        #256848 12%,
-        #1c5740 28%,
-        #154838 45%,
-        #103b31 62%,
-        #0b2e28 80%,
-        #06211e 100%
+        #1e4a7a 0%,
+        #173d68 12%,
+        #123158 28%,
+        #0f2747 45%,
+        #0c1f3a 62%,
+        #091830 80%,
+        #0a1830 100%
       );
   }
 
@@ -47,11 +47,11 @@
     pointer-events: none;
     z-index: 0;
     background:
-      radial-gradient(ellipse 220px 110px at 15% 10%, rgba(220,235,150,0.22) 0%, transparent 100%),
-      radial-gradient(ellipse 165px 90px at 35% 6%, rgba(200,220,130,0.18) 0%, transparent 100%),
-      radial-gradient(ellipse 195px 95px at 55% 14%, rgba(215,230,145,0.2) 0%, transparent 100%),
-      radial-gradient(ellipse 175px 105px at 75% 8%, rgba(195,215,125,0.16) 0%, transparent 100%),
-      radial-gradient(ellipse 150px 78px at 90% 16%, rgba(210,228,140,0.18) 0%, transparent 100%);
+      radial-gradient(ellipse 220px 110px at 15% 10%, rgba(170,225,255,0.22) 0%, transparent 100%),
+      radial-gradient(ellipse 165px 90px at 35% 6%, rgba(150,215,245,0.18) 0%, transparent 100%),
+      radial-gradient(ellipse 195px 95px at 55% 14%, rgba(160,220,255,0.2) 0%, transparent 100%),
+      radial-gradient(ellipse 175px 105px at 75% 8%, rgba(140,210,240,0.16) 0%, transparent 100%),
+      radial-gradient(ellipse 150px 78px at 90% 16%, rgba(165,222,250,0.18) 0%, transparent 100%);
     animation: caustic-shimmer 6s ease-in-out infinite alternate;
   }
   @keyframes caustic-shimmer {
@@ -91,23 +91,23 @@
   .header, .container { position: relative; z-index: 1; }
   .header {
     text-align: center;
-    padding: 40px 20px 20px;
+    padding: 72px 20px 20px;
   }
   .header h1 {
     font-size: 2.5rem;
     font-weight: 800;
-    background: linear-gradient(135deg, #f0c860, #e3ab4d, #a7cf7a, #5fb389);
+    background: linear-gradient(135deg, #ffb199, #ff7a59, #7fd1c8, #2ec4b6);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     margin-bottom: 4px;
-    text-shadow: 0 0 40px rgba(227,171,77,0.25);
+    text-shadow: 0 0 40px rgba(255,122,89,0.25);
   }
 
-  .tabs{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
-  .tabs a{padding:8px 26px;border-radius:999px;border:1px solid rgba(227,171,77,0.35);color:#a9cbb9;text-decoration:none;font-weight:600;font-size:0.95rem;background:rgba(9,36,30,0.42)}
-  .tabs a.active{background:rgba(227,171,77,0.9);color:#06211e;border-color:transparent}
+  .tabs{position:fixed;top:16px;left:16px;z-index:10000;display:flex;gap:8px;margin:0}
+  .tabs a{padding:8px 26px;border-radius:999px;border:1px solid rgba(255,122,89,0.35);color:#b8c9dd;text-decoration:none;font-weight:600;font-size:0.95rem;background:rgba(13,32,58,0.42)}
+  .tabs a.active{background:rgba(255,122,89,0.9);color:#0a1830;border-color:transparent}
   .header .subtitle {
-    color: #a9cbb9;
+    color: #b8c9dd;
     font-weight: 500;
     font-size: 0.95rem;
   }
@@ -123,8 +123,8 @@
     margin-bottom: 24px;
   }
   .stat-card {
-    background: rgba(9,36,30,0.42);
-    border: 1px solid rgba(227,171,77,0.28);
+    background: rgba(13,32,58,0.42);
+    border: 1px solid rgba(255,122,89,0.28);
     border-radius: 16px;
     padding: 20px;
     text-align: center;
@@ -134,17 +134,17 @@
   }
   .stat-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(227,171,77,0.45);
-    box-shadow: 0 10px 28px rgba(227,171,77,0.15);
+    border-color: rgba(255,122,89,0.45);
+    box-shadow: 0 10px 28px rgba(255,122,89,0.15);
   }
   .stat-card .value {
     font-size: 2rem;
     font-weight: 700;
-    color: #e3ab4d;
+    color: #ff7a59;
   }
   .stat-card .label {
     font-size: 0.75rem;
-    color: #93b3a2;
+    color: #9fb3c8;
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-top: 4px;
@@ -156,8 +156,8 @@
     margin-bottom: 24px;
   }
   .chart-card {
-    background: rgba(9,36,30,0.44);
-    border: 1px solid rgba(227,171,77,0.2);
+    background: rgba(13,32,58,0.44);
+    border: 1px solid rgba(255,122,89,0.2);
     border-radius: 16px;
     padding: 20px;
     backdrop-filter: blur(2px);
@@ -168,13 +168,13 @@
   }
   .chart-card h3 {
     font-size: 1rem;
-    color: #e3ab4d;
+    color: #ff7a59;
     margin-bottom: 16px;
     font-weight: 600;
   }
   .chart-note {
     font-size: 0.78rem;
-    color: rgba(244,237,216,0.55);
+    color: rgba(232,238,247,0.55);
     margin: -10px 0 14px;
     line-height: 1.4;
   }
@@ -202,14 +202,14 @@
   }
   .trips-sidebar h4 {
     font-size: 0.8rem;
-    color: #93b3a2;
+    color: #9fb3c8;
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 12px;
   }
   .trip-card {
     background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(227,171,77,0.14);
+    border: 1px solid rgba(255,122,89,0.14);
     border-radius: 10px;
     padding: 12px;
     margin-bottom: 8px;
@@ -217,12 +217,12 @@
     transition: background 0.2s, border-color 0.2s;
   }
   .trip-card:hover {
-    background: rgba(227,171,77,0.12);
-    border-color: rgba(227,171,77,0.32);
+    background: rgba(255,122,89,0.12);
+    border-color: rgba(255,122,89,0.32);
   }
   .trip-card .trip-name {
     font-size: 0.9rem;
-    color: #e4f0e8;
+    color: #e8eef7;
     font-weight: 500;
     margin-bottom: 4px;
   }
@@ -233,7 +233,7 @@
   }
   .trip-card .trip-count {
     font-size: 0.8rem;
-    color: #93b3a2;
+    color: #9fb3c8;
   }
   .trip-card .trip-stars {
     font-size: 0.85rem;
@@ -242,7 +242,7 @@
   }
   .trip-card .trip-keywords {
     font-size: 0.72rem;
-    color: #7fb89e;
+    color: #7fd1c8;
     font-style: italic;
     margin-top: 2px;
   }
@@ -258,7 +258,7 @@
   }
   .legend-item {
     font-size: 0.8rem;
-    color: #93b3a2;
+    color: #9fb3c8;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -278,15 +278,15 @@
   }
   .dive-selector select {
     background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(227,171,77,0.28);
-    color: #e4f0e8;
+    border: 1px solid rgba(255,122,89,0.28);
+    color: #e8eef7;
     padding: 8px 12px;
     border-radius: 8px;
     font-size: 0.9rem;
     flex: 1;
     min-width: 200px;
   }
-  .dive-selector select option { background: #0c211c; color: #e4f0e8; }
+  .dive-selector select option { background: #0d203a; color: #e8eef7; }
   .dive-info {
     display: flex;
     gap: 20px;
@@ -295,23 +295,23 @@
   }
   .dive-info span {
     font-size: 0.85rem;
-    color: #93b3a2;
+    color: #9fb3c8;
   }
-  .dive-info span strong { color: #e3ab4d; }
+  .dive-info span strong { color: #ff7a59; }
   .nav-btns {
     display: flex;
     gap: 8px;
   }
   .nav-btns button {
-    background: rgba(227,171,77,0.15);
-    border: 1px solid rgba(227,171,77,0.3);
-    color: #e3ab4d;
+    background: rgba(255,122,89,0.15);
+    border: 1px solid rgba(255,122,89,0.3);
+    color: #ff7a59;
     padding: 6px 12px;
     border-radius: 6px;
     cursor: pointer;
     font-size: 0.8rem;
   }
-  .nav-btns button:hover { background: rgba(227,171,77,0.25); }
+  .nav-btns button:hover { background: rgba(255,122,89,0.25); }
   @media (max-width: 768px) {
     .header { padding: 24px 12px 12px; }
     .header h1 { font-size: 1.6rem; }
@@ -411,7 +411,7 @@
       color: #1a1a1a !important;
       min-height: auto;
     }
-    .ocean-bg, .caustics, .ocean-scene, .bubbles {
+    .tabs, .ocean-bg, .caustics, .ocean-scene, .bubbles {
       display: none !important;
     }
     .header {
@@ -503,7 +503,7 @@
   }
   .dive-notes {
     font-size: 0.82rem;
-    color: #a9cbb9;
+    color: #b8c9dd;
     font-style: italic;
     max-height: 120px;
     overflow-y: auto;
@@ -523,11 +523,11 @@
   <svg style="position:absolute;width:100%;height:100%" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="rayG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="rgba(215,230,150,0.42)"/>
-        <stop offset="100%" stop-color="rgba(215,230,150,0)"/>
+        <stop offset="0%" stop-color="rgba(160,220,255,0.42)"/>
+        <stop offset="100%" stop-color="rgba(160,220,255,0)"/>
       </linearGradient>
       <linearGradient id="kelpG" x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0%" stop-color="#7a6528"/><stop offset="100%" stop-color="#c7a145"/>
+        <stop offset="0%" stop-color="#2a5a8a"/><stop offset="100%" stop-color="#4cc9c0"/>
       </linearGradient>
     </defs>
     <!-- Green-gold sunbeams through the kelp canopy -->
@@ -570,7 +570,7 @@
     <text x="516" y="672" font-size="84" opacity="0.68" style="filter:saturate(0.8)">🦭</text>
     <!-- far mola mola (ocean sunfish) -->
     <g transform="translate(330,300) scale(0.82)" opacity="0.5">
-      <path fill="#4a6a5b" d="M140,10 C180,8 210,30 230,65 C250,100 258,145 255,185 C252,215 242,242 225,262 C215,275 202,285 188,292 L175,305 C165,320 152,338 140,355 C128,338 115,320 105,305 L92,292 C78,285 65,275 55,262 C38,242 28,215 25,185 C22,145 30,100 50,65 C70,30 100,8 140,10 Z"/>
+      <path fill="#5b7fa6" d="M140,10 C180,8 210,30 230,65 C250,100 258,145 255,185 C252,215 242,242 225,262 C215,275 202,285 188,292 L175,305 C165,320 152,338 140,355 C128,338 115,320 105,305 L92,292 C78,285 65,275 55,262 C38,242 28,215 25,185 C22,145 30,100 50,65 C70,30 100,8 140,10 Z"/>
       <circle cx="95" cy="128" r="12" fill="#dfe8dc"/><circle cx="97" cy="130" r="6" fill="#16241d"/>
     </g>
 
@@ -595,7 +595,7 @@
 
 <div class="bubbles" id="bubbles"></div>
 <div class="header">
-  <h1>Lei Lei's DiveLog</h1>
+  <h1>Lei Lei's Dive Log</h1>
   <p class="subtitle">2023-11-30 to 2026-12-21 &middot; 155 dives across 15 trips</p>
   <nav class="tabs"><a href="index.html" class="active">Dive</a><a href="travel.html">Travel</a></nav>
 </div>
@@ -693,7 +693,7 @@ const tripRatings = [["Tioman", 5.0], ["Mendocino", 5.0], ["Seattle", 5.0], ["Tu
 const topBuddies = [["Yilin Ma", 20], ["Tongtong", 18], ["Rusty", 17], ["Rui Shi", 17], ["Siyu", 11]];
 const weightBoxplot = [{"label": "Rashguard \u00b7 AL tank", "min": 1.8, "median": 3.0, "max": 3.0, "n": 27, "configs": ["rashguard + AL80 (21)", "rashguard + techpant + AL80 (5)", "rashguard + techpant + AL80/AL80 (1)"], "tier": "Rashguard"}, {"label": "Thermocline \u00b7 steel tank", "min": 0, "median": 0.0, "max": 2.0, "n": 8, "configs": ["thermocline + HP80 (8)"], "tier": "Thermocline"}, {"label": "Thermocline \u00b7 AL tank", "min": 3.0, "median": 3.0, "max": 3.0, "n": 4, "configs": ["thermocline + AL80 (4)"], "tier": "Thermocline"}, {"label": "3mm \u00b7 AL tank", "min": 3.6, "median": 4.0, "max": 5.4, "n": 20, "configs": ["3mm + AL80 (16)", "3mm shorty + AL80 (4)"], "tier": "3mm"}, {"label": "5mm \u00b7 AL tank (fresh)", "min": 4.5, "median": 4.5, "max": 4.5, "n": 6, "configs": ["5mm + AL80 (6)"], "tier": "5mm"}, {"label": "5mm \u00b7 AL tank", "min": 5.0, "median": 5.7, "max": 6.3, "n": 10, "configs": ["5mm+3mm shorty + AL80 (5)", "5mm + AL80 (5)"], "tier": "5mm"}, {"label": "5mm + Thermocline \u00b7 steel tank", "min": 2.0, "median": 2.0, "max": 3.0, "n": 8, "configs": ["Thermocline + 5mm Wetsuit + HP80 (8)"], "tier": "5mm + Thermocline"}, {"label": "7mm \u00b7 steel tank \u00b7 steel BP", "min": 2.7, "median": 2.9, "max": 3.6, "n": 10, "configs": ["7mm + 5mm hooded vest + HP100 (10)"], "tier": "7mm"}, {"label": "7mm \u00b7 steel tank", "min": 5.4, "median": 6.3, "max": 8.2, "n": 28, "configs": ["7mm + 5mm hooded vest + HP80 (20)", "7mm + HP80 (4)", "7mm + 5mm hooded vest + 2mm thermocline + HP80 (2)", "7mm + 5mm hooded vest + tank unlogged (2)"], "tier": "7mm"}, {"label": "Drysuit \u00b7 steel doubles \u00b7 steel BP", "min": 1.8, "median": 5.0, "max": 6.3, "n": 6, "configs": ["Drysuit - Double LP50 + LP50/LP50 (3)", "Drysuit - Double HP100 + HP100/HP100 (2)", "Drysuit + HP100/HP100/HP100 (1)"], "tier": "Drysuit"}, {"label": "Drysuit \u00b7 steel tank", "min": 7.3, "median": 8.2, "max": 13.2, "n": 14, "configs": ["Drysuit + HP80 (8)", "Drysuit + HP100 (5)", "Drysuit + Halcyon Primo 300 + HP100 (1)"], "tier": "Drysuit"}, {"label": "Drysuit + vest \u00b7 steel doubles \u00b7 steel BP", "min": 2.7, "median": 2.7, "max": 5.4, "n": 3, "configs": ["Drysuit+Vest - Double LP72 + LP72/LP72 (1)", "Drysuit+Vest - Double HP100 + HP100/HP100 (1)", "Drysuit+Vest - Double HP100 + HP100/HP100/HP100/HP100/HP100/HP100/HP100 (1)"], "tier": "Drysuit + vest"}, {"label": "Drysuit + vest \u00b7 steel tank \u00b7 steel BP", "min": 7.3, "median": 7.3, "max": 8.2, "n": 5, "configs": ["Drysuit+Vest + HP100 (5)"], "tier": "Drysuit + vest"}, {"label": "Drysuit + vest \u00b7 steel tank", "min": 8.2, "median": 8.2, "max": 9.1, "n": 3, "configs": ["Drysuit+Vest + HP100 (3)"], "tier": "Drysuit + vest"}];
 
-Chart.defaults.color = '#93b3a2';
+Chart.defaults.color = '#9fb3c8';
 Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
 
 // --- SAC Rate Trend ---
@@ -773,7 +773,7 @@ new Chart(document.getElementById('sacChart'), {
         c.moveTo(xPixel, yTop);
         c.lineTo(xPixel, yBot);
         c.lineWidth = 3;
-        c.strokeStyle = '#f4edd8';
+        c.strokeStyle = '#eef2f8';
         c.stroke();
       });
       c.restore();
@@ -788,8 +788,8 @@ new Chart(document.getElementById('sacChart'), {
       datasets: [{
         label: 'Weight Range',
         data: weightBoxplot.map(w => [w.min, w.max]),
-        backgroundColor: 'rgba(227,171,77,0.4)',
-        borderColor: 'rgba(227,171,77,0.6)',
+        backgroundColor: 'rgba(255,122,89,0.4)',
+        borderColor: 'rgba(255,122,89,0.6)',
         borderWidth: 1,
         borderRadius: 5,
         borderSkipped: false,
@@ -810,8 +810,8 @@ new Chart(document.getElementById('sacChart'), {
           labels: {
             boxWidth: 12, font: { size: 11 },
             generateLabels: () => [
-              { text: 'Min – Max range', fillStyle: 'rgba(227,171,77,0.4)', strokeStyle: 'rgba(227,171,77,0.6)', lineWidth: 1 },
-              { text: 'Median', fillStyle: '#f4edd8', strokeStyle: '#f4edd8', lineWidth: 2 },
+              { text: 'Min – Max range', fillStyle: 'rgba(255,122,89,0.4)', strokeStyle: 'rgba(255,122,89,0.6)', lineWidth: 1 },
+              { text: 'Median', fillStyle: '#eef2f8', strokeStyle: '#eef2f8', lineWidth: 2 },
             ]
           }
         },
@@ -853,11 +853,11 @@ new Chart(document.getElementById('buddyChart'), {
       label: 'Dives Together',
       data: topBuddies.map(b => b[1]),
       backgroundColor: [
-        'rgba(227,171,77,0.85)',
-        'rgba(227,171,77,0.7)',
-        'rgba(227,171,77,0.55)',
-        'rgba(227,171,77,0.4)',
-        'rgba(227,171,77,0.3)',
+        'rgba(255,122,89,0.85)',
+        'rgba(255,122,89,0.7)',
+        'rgba(255,122,89,0.55)',
+        'rgba(255,122,89,0.4)',
+        'rgba(255,122,89,0.3)',
       ],
       borderRadius: 6,
       borderSkipped: false,
@@ -894,8 +894,8 @@ new Chart(document.getElementById('progressChart'), {
       {
         label: 'Max Depth (m)',
         data: dives.map(d => d.max_depth || 0),
-        borderColor: '#e3ab4d',
-        backgroundColor: 'rgba(227,171,77,0.1)',
+        borderColor: '#ff7a59',
+        backgroundColor: 'rgba(255,122,89,0.1)',
         fill: true,
         tension: 0.3,
         pointRadius: 3,
@@ -903,7 +903,7 @@ new Chart(document.getElementById('progressChart'), {
       {
         label: 'Mean Depth (m)',
         data: dives.map(d => d.mean_depth || 0),
-        borderColor: 'rgba(227,171,77,0.4)',
+        borderColor: 'rgba(255,122,89,0.4)',
         borderDash: [5, 5],
         fill: false,
         tension: 0.3,
@@ -962,7 +962,7 @@ const regionColors = {
   'japan': '#00cec9',
   'norcal': '#95a5a6',
   'florida': '#fab1a0',
-  'other': '#e3ab4d'
+  'other': '#ff7a59'
 };
 
 const regionLabels = {
@@ -1124,7 +1124,7 @@ function updateProfile() {
 
   const ctx = document.getElementById('profileChart').getContext('2d');
   const gradient = ctx.createLinearGradient(0, 0, 0, 400);
-  gradient.addColorStop(0, 'rgba(227,171,77,0.05)');
+  gradient.addColorStop(0, 'rgba(255,122,89,0.05)');
   gradient.addColorStop(1, 'rgba(41,98,255,0.4)');
 
   profileChart = new Chart(ctx, {
@@ -1134,7 +1134,7 @@ function updateProfile() {
       datasets: [{
         label: 'Depth (m)',
         data: data,
-        borderColor: '#e3ab4d',
+        borderColor: '#ff7a59',
         backgroundColor: gradient,
         fill: true,
         tension: 0.2,

@@ -403,6 +403,47 @@
     #map { height: 250px; }
   }
 
+
+  /* Mobile rendering refinements (override earlier breakpoints) */
+  html { -webkit-text-size-adjust: 100%; }
+  img, svg, canvas { max-width: 100%; }
+  .chart-card, .stat-card, .chart-container { min-width: 0; }
+  .dive-notes, .dive-info { overflow-wrap: break-word; }
+  @media (max-width: 768px) {
+    /* keep the fixed toggle clear of the centered title */
+    .header { padding: 68px 12px 12px; }
+    .tabs { top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); gap: 6px; }
+    .tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px; }
+    .header .subtitle { font-size: 0.85rem; line-height: 1.45; padding: 0 8px; }
+    .stat-card .label { font-size: 0.68rem; line-height: 1.35; }
+    .chart-note { font-size: 0.82rem; }
+    /* weight chart has ~15 setup rows; give it room so labels stay readable */
+    .chart-container:has(#weightChart) { height: 340px; }
+    .trips-sidebar { -webkit-overflow-scrolling: touch; }
+    .trip-card { min-height: 44px; }
+    .trip-card .trip-keywords { font-size: 0.68rem; line-height: 1.35; }
+    .legend-item { font-size: 0.72rem; }
+    /* 16px prevents iOS focus zoom; 48px tap target */
+    .dive-selector select { font-size: 16px; min-height: 48px; width: 100%; }
+    .nav-btns { width: 100%; }
+    .nav-btns button { flex: 1; min-height: 44px; font-size: 0.9rem; padding: 10px 12px; }
+    .dive-info span { font-size: 0.82rem; line-height: 1.45; }
+    .dive-notes { font-size: 0.88rem; }
+    .leaflet-bar a { width: 38px; height: 38px; line-height: 38px; }
+    .leaflet-popup-content { max-width: 72vw; overflow-wrap: break-word; }
+    .leaflet-control-attribution { font-size: 9px; }
+  }
+  @media (max-width: 420px) {
+    .header { padding-top: 66px; }
+    .header h1 { font-size: 1.45rem; line-height: 1.2; }
+    .stat-card .label { font-size: 0.64rem; }
+    .chart-card { padding: 12px 10px; }
+    .chart-container { height: 210px; }
+    .chart-container.tall { height: 260px; }
+    .chart-container:has(#weightChart) { height: 360px; }
+    #map { height: 280px; }
+  }
+
   /* Print styles - light theme, no background effects */
   @media print {
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -693,6 +734,7 @@ const tripRatings = [["Tioman", 5.0], ["Mendocino", 5.0], ["Seattle", 5.0], ["Tu
 const topBuddies = [["Yilin Ma", 20], ["Tongtong", 18], ["Rusty", 17], ["Rui Shi", 17], ["Siyu", 11]];
 const weightBoxplot = [{"label": "Rashguard \u00b7 AL tank", "min": 1.8, "median": 3.0, "max": 3.0, "n": 27, "configs": ["rashguard + AL80 (21)", "rashguard + techpant + AL80 (5)", "rashguard + techpant + AL80/AL80 (1)"], "tier": "Rashguard"}, {"label": "Thermocline \u00b7 steel tank", "min": 0, "median": 0.0, "max": 2.0, "n": 8, "configs": ["thermocline + HP80 (8)"], "tier": "Thermocline"}, {"label": "Thermocline \u00b7 AL tank", "min": 3.0, "median": 3.0, "max": 3.0, "n": 4, "configs": ["thermocline + AL80 (4)"], "tier": "Thermocline"}, {"label": "3mm \u00b7 AL tank", "min": 3.6, "median": 4.0, "max": 5.4, "n": 20, "configs": ["3mm + AL80 (16)", "3mm shorty + AL80 (4)"], "tier": "3mm"}, {"label": "5mm \u00b7 AL tank (fresh)", "min": 4.5, "median": 4.5, "max": 4.5, "n": 6, "configs": ["5mm + AL80 (6)"], "tier": "5mm"}, {"label": "5mm \u00b7 AL tank", "min": 5.0, "median": 5.7, "max": 6.3, "n": 10, "configs": ["5mm+3mm shorty + AL80 (5)", "5mm + AL80 (5)"], "tier": "5mm"}, {"label": "5mm + Thermocline \u00b7 steel tank", "min": 2.0, "median": 2.0, "max": 3.0, "n": 8, "configs": ["Thermocline + 5mm Wetsuit + HP80 (8)"], "tier": "5mm + Thermocline"}, {"label": "7mm \u00b7 steel tank \u00b7 steel BP", "min": 2.7, "median": 2.9, "max": 3.6, "n": 10, "configs": ["7mm + 5mm hooded vest + HP100 (10)"], "tier": "7mm"}, {"label": "7mm \u00b7 steel tank", "min": 5.4, "median": 6.3, "max": 8.2, "n": 28, "configs": ["7mm + 5mm hooded vest + HP80 (20)", "7mm + HP80 (4)", "7mm + 5mm hooded vest + 2mm thermocline + HP80 (2)", "7mm + 5mm hooded vest + tank unlogged (2)"], "tier": "7mm"}, {"label": "Drysuit \u00b7 steel doubles \u00b7 steel BP", "min": 1.8, "median": 5.0, "max": 6.3, "n": 6, "configs": ["Drysuit - Double LP50 + LP50/LP50 (3)", "Drysuit - Double HP100 + HP100/HP100 (2)", "Drysuit + HP100/HP100/HP100 (1)"], "tier": "Drysuit"}, {"label": "Drysuit \u00b7 steel tank", "min": 7.3, "median": 8.2, "max": 13.2, "n": 14, "configs": ["Drysuit + HP80 (8)", "Drysuit + HP100 (5)", "Drysuit + Halcyon Primo 300 + HP100 (1)"], "tier": "Drysuit"}, {"label": "Drysuit + vest \u00b7 steel doubles \u00b7 steel BP", "min": 2.7, "median": 2.7, "max": 5.4, "n": 3, "configs": ["Drysuit+Vest - Double LP72 + LP72/LP72 (1)", "Drysuit+Vest - Double HP100 + HP100/HP100 (1)", "Drysuit+Vest - Double HP100 + HP100/HP100/HP100/HP100/HP100/HP100/HP100 (1)"], "tier": "Drysuit + vest"}, {"label": "Drysuit + vest \u00b7 steel tank \u00b7 steel BP", "min": 7.3, "median": 7.3, "max": 8.2, "n": 5, "configs": ["Drysuit+Vest + HP100 (5)"], "tier": "Drysuit + vest"}, {"label": "Drysuit + vest \u00b7 steel tank", "min": 8.2, "median": 8.2, "max": 9.1, "n": 3, "configs": ["Drysuit+Vest + HP100 (3)"], "tier": "Drysuit + vest"}];
 
+const isMobile = window.innerWidth <= 640;
 Chart.defaults.color = '#9fb3c8';
 Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
 
@@ -710,6 +752,7 @@ new Chart(document.getElementById('sacChart'), {
       fill: true,
       tension: 0.3,
       pointRadius: 5,
+      pointHitRadius: 14,
       pointBackgroundColor: sacDives.map(d => {
         if (d.sac > 18) return '#e84393';
         if (d.sac > 14) return '#f39c12';
@@ -747,7 +790,7 @@ new Chart(document.getElementById('sacChart'), {
         suggestedMin: 8,
         suggestedMax: 25
       },
-      x: { ticks: { maxTicksLimit: 15, maxRotation: 45 } }
+      x: { ticks: { maxTicksLimit: isMobile ? 6 : 15, maxRotation: 45, font: { size: isMobile ? 10 : 12 } } }
     }
   }
 });
@@ -899,6 +942,7 @@ new Chart(document.getElementById('progressChart'), {
         fill: true,
         tension: 0.3,
         pointRadius: 3,
+        pointHitRadius: 12,
       },
       {
         label: 'Mean Depth (m)',
@@ -926,7 +970,7 @@ new Chart(document.getElementById('progressChart'), {
     },
     scales: {
       y: { reverse: true, title: { display: true, text: 'Depth (m)' }, beginAtZero: true },
-      x: { ticks: { maxTicksLimit: 15, maxRotation: 45 } }
+      x: { ticks: { maxTicksLimit: isMobile ? 6 : 15, maxRotation: 45, font: { size: isMobile ? 10 : 12 } } }
     }
   }
 });
@@ -1023,7 +1067,7 @@ tripGroups.forEach((group, name) => {
   const siteNames = [...new Set(group.map(d => d.site).filter(Boolean))];
 
   const marker = L.circleMarker([lat, lon], {
-    radius: 8,
+    radius: isMobile ? 11 : 8,
     fillColor: color,
     color: '#fff',
     weight: 1.5,
@@ -1154,7 +1198,7 @@ function updateProfile() {
         },
         x: {
           title: { display: true, text: 'Time (min)' },
-          ticks: { maxTicksLimit: 20 }
+          ticks: { maxTicksLimit: isMobile ? 8 : 20 }
         }
       }
     }
